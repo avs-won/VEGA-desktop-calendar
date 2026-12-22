@@ -1,0 +1,27 @@
+.dotnet/
+.dotnet-home/
+.dotnet-cli-home/
+**/bin/
+**/obj/
+artifacts/
+installer/.tools/
+# Local calendars, SQLite sidecars, settings, and backup archives
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+settings.json
+settings.restore-pending.json
+settings*.json.tmp
+VEGA Backups/
+Backups/
+logs/
+*.log
+*.zip
+*.zip.*.tmp
+*.restore.tmp
+*.user
+*.suo
+.vs/

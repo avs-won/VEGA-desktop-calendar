@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- 오프라인 개발 환경에서는 NuGet 취약성 피드 조회 경고를 만들지 않는다. -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

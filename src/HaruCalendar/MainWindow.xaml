@@ -1,0 +1,1672 @@
+<Window x:Class="HaruCalendar.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:views="clr-namespace:HaruCalendar.Views"
+        mc:Ignorable="d"
+        Title="VEGA"
+        Width="840"
+        Height="700"
+        MinWidth="680"
+        MinHeight="460"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        FontFamily="{Binding SelectedFont}"
+        Foreground="{DynamicResource ForegroundBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome x:Name="VegaWindowChrome"
+                            CaptionHeight="42"
+                            CornerRadius="18"
+                            GlassFrameThickness="0"
+                            ResizeBorderThickness="6"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#0381FE" />
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#260381FE" />
+        <SolidColorBrush x:Key="ForegroundBrush" Color="#121826" />
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#A04A5870" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#F5F8FBFF" />
+        <SolidColorBrush x:Key="FieldBrush" Color="#FFF0F5FF" />
+        <SolidColorBrush x:Key="LineBrush" Color="#30496086" />
+        <SolidColorBrush x:Key="HoverBrush" Color="#1B0381FE" />
+        <SolidColorBrush x:Key="SecondaryBrush" Color="#1834425F" />
+        <SolidColorBrush x:Key="CalendarSurfaceBrush" Color="#18F6F9FD" />
+        <SolidColorBrush x:Key="CalendarCellBrush" Color="#2AF8FAFD" />
+        <SolidColorBrush x:Key="WeekHeaderBrush" Color="#38F4F7FB" />
+        <LinearGradientBrush x:Key="GlassBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Offset="0" Color="#EDF5FF" />
+            <GradientStop Offset="0.52" Color="#E7EFFF" />
+            <GradientStop Offset="1" Color="#DCE8FF" />
+        </LinearGradientBrush>
+
+        <DataTemplate x:Key="ColorOptionTemplate">
+            <StackPanel Orientation="Horizontal">
+                <Border Width="13"
+                        Height="13"
+                        Margin="0,0,8,0"
+                        VerticalAlignment="Center"
+                        Background="{Binding AccentBrush}"
+                        BorderBrush="{DynamicResource LineBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4" />
+                <TextBlock VerticalAlignment="Center" Text="{Binding Label}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="AccentOptionTemplate">
+            <StackPanel Orientation="Horizontal">
+                <Ellipse Width="13"
+                         Height="13"
+                         Margin="0,0,8,0"
+                         VerticalAlignment="Center"
+                         Fill="{Binding PreviewBrush}" />
+                <TextBlock VerticalAlignment="Center" Text="{Binding Label}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <Style x:Key="IconButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Margin" Value="1,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="13">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.72" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TodayButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsDisplayingCurrentMonth}" Value="True">
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="HeaderDateButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="HeaderSurface" Background="{TemplateBinding Background}" CornerRadius="14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HeaderSurface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SettingsNavItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="NavSurface" Background="Transparent" CornerRadius="11" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavSurface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="NavSurface" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="15,0" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="18">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.9" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.78" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PlacementModeButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Height" Value="26" />
+            <Setter Property="MinWidth" Value="60" />
+            <Setter Property="Margin" Value="1,0" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsLocked}" Value="False">
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SecondaryBrush}" />
+        </Style>
+
+        <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+            <Setter Property="Foreground" Value="#C33E4E" />
+            <Setter Property="Background" Value="#13D24E5D" />
+        </Style>
+
+        <Style x:Key="FieldStyle" TargetType="TextBox">
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="FieldSurface"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="11"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FieldSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="FieldSurface" Property="BorderThickness" Value="1.5" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="FieldSurface" Property="Opacity" Value="0.55" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DayButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="0,1,1,0" />
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+            <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+            <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="ComboSurface"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="34" />
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Margin="12,0,4,0"
+                                                      VerticalAlignment="Center"
+                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                      ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" />
+                                    <TextBlock Grid.Column="1"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource MutedTextBrush}"
+                                               FontSize="13"
+                                               Text="⌄" />
+                                </Grid>
+                            </Border>
+                            <ToggleButton Background="Transparent"
+                                          BorderThickness="0"
+                                          Focusable="False"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   Placement="Bottom"
+                                   PopupAnimation="None">
+                                <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="280"
+                                        Margin="0,4,0,0"
+                                        Padding="4"
+                                        Background="{DynamicResource PanelBrush}"
+                                        BorderBrush="{DynamicResource LineBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="12">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="True">
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ComboSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ComboSurface" Property="Opacity" Value="0.55" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="ItemSurface" Background="{TemplateBinding Background}" CornerRadius="8">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemSurface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemSurface" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SwitchCheckBoxStyle" TargetType="CheckBox">
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid>
+                            <Border x:Name="SwitchTrack"
+                                    Background="{DynamicResource SecondaryBrush}"
+                                    BorderBrush="{DynamicResource LineBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12" />
+                            <Ellipse x:Name="SwitchThumb"
+                                     Width="18"
+                                     Height="18"
+                                     Margin="3"
+                                     HorizontalAlignment="Left"
+                                     Fill="{DynamicResource MutedTextBrush}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="SwitchThumb" Property="Fill" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SwitchTrack" Property="Opacity" Value="0.86" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="SwitchTrack" Property="Opacity" Value="0.45" />
+                                <Setter TargetName="SwitchThumb" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="VegaCalendarHeaderButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="HeaderSurface"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HeaderSurface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="VegaCalendarItemStyle" TargetType="CalendarItem">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CalendarItem">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="14"
+                                Padding="8">
+                            <Grid x:Name="PART_Root">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="38" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="38" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="38" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="PART_PreviousButton"
+                                            Style="{StaticResource VegaCalendarHeaderButtonStyle}"
+                                            FontFamily="Segoe Fluent Icons"
+                                            FontSize="12"
+                                            Content="&#xE76B;" />
+                                    <Button x:Name="PART_HeaderButton"
+                                            Grid.Column="1"
+                                            Style="{StaticResource VegaCalendarHeaderButtonStyle}"
+                                            FontSize="12"
+                                            FontWeight="SemiBold" />
+                                    <Button x:Name="PART_NextButton"
+                                            Grid.Column="2"
+                                            Style="{StaticResource VegaCalendarHeaderButtonStyle}"
+                                            FontFamily="Segoe Fluent Icons"
+                                            FontSize="12"
+                                            Content="&#xE76C;" />
+                                </Grid>
+                                <Grid Grid.Row="1">
+                                    <UniformGrid Height="24"
+                                                 VerticalAlignment="Top"
+                                                 Columns="7"
+                                                 Visibility="{Binding Visibility, ElementName=PART_MonthView}">
+                                        <TextBlock HorizontalAlignment="Center" Foreground="#E56A75" FontSize="10" Text="일" />
+                                        <TextBlock HorizontalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" Text="월" />
+                                        <TextBlock HorizontalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" Text="화" />
+                                        <TextBlock HorizontalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" Text="수" />
+                                        <TextBlock HorizontalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" Text="목" />
+                                        <TextBlock HorizontalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" Text="금" />
+                                        <TextBlock HorizontalAlignment="Center" Foreground="#72A2FF" FontSize="10" Text="토" />
+                                    </UniformGrid>
+                                    <Grid x:Name="PART_MonthView" Margin="0,24,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                        </Grid.RowDefinitions>
+                                    </Grid>
+                                    <Grid x:Name="PART_YearView" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                        </Grid.RowDefinitions>
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="VegaCalendarDayButtonStyle" TargetType="CalendarDayButton">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CalendarDayButton">
+                        <Border x:Name="DaySurface"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8">
+                            <TextBlock HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="11"
+                                       Text="{TemplateBinding Content}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="DaySurface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsToday" Value="True">
+                                <Setter TargetName="DaySurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="DaySurface" Property="BorderThickness" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="DaySurface" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsInactive" Value="True">
+                                <Setter Property="Opacity" Value="0.35" />
+                            </Trigger>
+                            <Trigger Property="IsBlackedOut" Value="True">
+                                <Setter Property="Opacity" Value="0.25" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="VegaCalendarButtonStyle" TargetType="CalendarButton">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CalendarButton">
+                        <Border x:Name="MonthSurface"
+                                Margin="2"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="9">
+                            <TextBlock HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="11"
+                                       Text="{TemplateBinding Content}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="MonthSurface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="HasSelectedDays" Value="True">
+                                <Setter TargetName="MonthSurface" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="VegaDatePickerCalendarStyle" TargetType="Calendar">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="CalendarButtonStyle" Value="{StaticResource VegaCalendarButtonStyle}" />
+            <Setter Property="CalendarDayButtonStyle" Value="{StaticResource VegaCalendarDayButtonStyle}" />
+            <Setter Property="CalendarItemStyle" Value="{StaticResource VegaCalendarItemStyle}" />
+        </Style>
+
+        <Style TargetType="DatePicker">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="SelectedDateFormat" Value="Short" />
+            <Setter Property="CalendarStyle" Value="{StaticResource VegaDatePickerCalendarStyle}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DatePicker">
+                        <Grid>
+                            <Border x:Name="DateSurface"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="11">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="40" />
+                                    </Grid.ColumnDefinitions>
+                                    <DatePickerTextBox x:Name="PART_TextBox"
+                                                       Padding="11,0,4,0"
+                                                       VerticalContentAlignment="Center"
+                                                       Background="Transparent"
+                                                       BorderThickness="0"
+                                                       Foreground="{TemplateBinding Foreground}"
+                                                       FontSize="{TemplateBinding FontSize}" />
+                                    <ToggleButton x:Name="PART_Button"
+                                                  Grid.Column="1"
+                                                  Background="Transparent"
+                                                  BorderThickness="0"
+                                                  Focusable="False"
+                                                  IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border x:Name="CalendarButtonSurface" Margin="3" Background="Transparent" CornerRadius="9">
+                                                    <TextBlock HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource MutedTextBrush}"
+                                                               FontFamily="Segoe Fluent Icons"
+                                                               FontSize="15"
+                                                               Text="&#xE787;" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="CalendarButtonSurface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="CalendarButtonSurface" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                </Grid>
+                            </Border>
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   Placement="Bottom"
+                                   StaysOpen="False">
+                                <Border Margin="0,5,0,0"
+                                        Padding="8"
+                                        Background="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}"
+                                        BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"
+                                        BorderThickness="1"
+                                        CornerRadius="14">
+                                    <Calendar x:Name="PART_Calendar"
+                                              Background="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}"
+                                              BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"
+                                              BorderThickness="0"
+                                              CalendarButtonStyle="{DynamicResource {x:Type CalendarButton}}"
+                                              CalendarDayButtonStyle="{DynamicResource {x:Type CalendarDayButton}}"
+                                              CalendarItemStyle="{DynamicResource {x:Type CalendarItem}}"
+                                              Foreground="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
+                                              IsTodayHighlighted="{TemplateBinding IsTodayHighlighted}"
+                                              SelectedDate="{Binding SelectedDate, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                        <Calendar.Resources>
+                                            <Style x:Key="CalendarHeaderButtonStyle" TargetType="Button">
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Setter Property="BorderThickness" Value="0" />
+                                                <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Calendar}}" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="HeaderSurface"
+                                                                    Background="{TemplateBinding Background}"
+                                                                    CornerRadius="8">
+                                                                <ContentPresenter HorizontalAlignment="Center"
+                                                                                  VerticalAlignment="Center"
+                                                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="HeaderSurface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Calendar}}" />
+                                            </Style>
+                                            <Style TargetType="CalendarItem">
+                                                <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource AncestorType=Calendar}}" />
+                                                <Setter Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=Calendar}}" />
+                                                <Setter Property="BorderThickness" Value="0" />
+                                                <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Calendar}}" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="CalendarItem">
+                                                            <Border Background="{TemplateBinding Background}"
+                                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                                    CornerRadius="11"
+                                                                    Padding="4">
+                                                                <Grid x:Name="PART_Root">
+                                                                    <Grid.RowDefinitions>
+                                                                        <RowDefinition Height="38" />
+                                                                        <RowDefinition Height="*" />
+                                                                    </Grid.RowDefinitions>
+                                                                    <Grid>
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="38" />
+                                                                            <ColumnDefinition Width="*" />
+                                                                            <ColumnDefinition Width="38" />
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <Button x:Name="PART_PreviousButton"
+                                                                                Style="{StaticResource CalendarHeaderButtonStyle}"
+                                                                                Background="Transparent"
+                                                                                BorderThickness="0"
+                                                                                Foreground="{TemplateBinding Foreground}"
+                                                                                FontFamily="Segoe Fluent Icons"
+                                                                                FontSize="12"
+                                                                                Content="&#xE76B;" />
+                                                                        <Button x:Name="PART_HeaderButton"
+                                                                                Grid.Column="1"
+                                                                                Style="{StaticResource CalendarHeaderButtonStyle}"
+                                                                                Background="Transparent"
+                                                                                BorderThickness="0"
+                                                                                Foreground="{TemplateBinding Foreground}"
+                                                                                FontSize="12"
+                                                                                FontWeight="SemiBold" />
+                                                                        <Button x:Name="PART_NextButton"
+                                                                                Grid.Column="2"
+                                                                                Style="{StaticResource CalendarHeaderButtonStyle}"
+                                                                                Background="Transparent"
+                                                                                BorderThickness="0"
+                                                                                Foreground="{TemplateBinding Foreground}"
+                                                                                FontFamily="Segoe Fluent Icons"
+                                                                                FontSize="12"
+                                                                                Content="&#xE76C;" />
+                                                                    </Grid>
+                                                                    <Grid Grid.Row="1">
+                                                                        <UniformGrid Height="24"
+                                                                                     VerticalAlignment="Top"
+                                                                                     Columns="7"
+                                                                                     Visibility="{Binding Visibility, ElementName=PART_MonthView}">
+                                                                            <TextBlock HorizontalAlignment="Center" Foreground="#E56A75" FontSize="10" Text="일" />
+                                                                            <TextBlock HorizontalAlignment="Center" FontSize="10" Opacity="0.62" Text="월" />
+                                                                            <TextBlock HorizontalAlignment="Center" FontSize="10" Opacity="0.62" Text="화" />
+                                                                            <TextBlock HorizontalAlignment="Center" FontSize="10" Opacity="0.62" Text="수" />
+                                                                            <TextBlock HorizontalAlignment="Center" FontSize="10" Opacity="0.62" Text="목" />
+                                                                            <TextBlock HorizontalAlignment="Center" FontSize="10" Opacity="0.62" Text="금" />
+                                                                            <TextBlock HorizontalAlignment="Center" Foreground="#72A2FF" FontSize="10" Text="토" />
+                                                                        </UniformGrid>
+                                                                        <Grid x:Name="PART_MonthView" Margin="0,24,0,0">
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition />
+                                                                                <ColumnDefinition />
+                                                                                <ColumnDefinition />
+                                                                                <ColumnDefinition />
+                                                                                <ColumnDefinition />
+                                                                                <ColumnDefinition />
+                                                                                <ColumnDefinition />
+                                                                            </Grid.ColumnDefinitions>
+                                                                            <Grid.RowDefinitions>
+                                                                                <RowDefinition />
+                                                                                <RowDefinition />
+                                                                                <RowDefinition />
+                                                                                <RowDefinition />
+                                                                                <RowDefinition />
+                                                                                <RowDefinition />
+                                                                            </Grid.RowDefinitions>
+                                                                        </Grid>
+                                                                        <Grid x:Name="PART_YearView" Visibility="Collapsed">
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition />
+                                                                                <ColumnDefinition />
+                                                                                <ColumnDefinition />
+                                                                                <ColumnDefinition />
+                                                                            </Grid.ColumnDefinitions>
+                                                                            <Grid.RowDefinitions>
+                                                                                <RowDefinition />
+                                                                                <RowDefinition />
+                                                                                <RowDefinition />
+                                                                            </Grid.RowDefinitions>
+                                                                        </Grid>
+                                                                    </Grid>
+                                                                </Grid>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                            <Style TargetType="CalendarDayButton">
+                                                <Setter Property="Width" Value="32" />
+                                                <Setter Property="Height" Value="30" />
+                                                <Setter Property="Margin" Value="1" />
+                                                <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Calendar}}" />
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Setter Property="BorderThickness" Value="0" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="CalendarDayButton">
+                                                            <Border x:Name="DaySurface"
+                                                                    Background="{TemplateBinding Background}"
+                                                                    CornerRadius="8">
+                                                                <TextBlock HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center"
+                                                                           Foreground="{TemplateBinding Foreground}"
+                                                                           FontSize="11"
+                                                                           Text="{TemplateBinding Content}" />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="DaySurface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                                                </Trigger>
+                                                                <Trigger Property="IsToday" Value="True">
+                                                                    <Setter TargetName="DaySurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                                    <Setter TargetName="DaySurface" Property="BorderThickness" Value="1" />
+                                                                </Trigger>
+                                                                <Trigger Property="IsSelected" Value="True">
+                                                                    <Setter TargetName="DaySurface" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                                                    <Setter Property="Foreground" Value="White" />
+                                                                </Trigger>
+                                                                <Trigger Property="IsInactive" Value="True">
+                                                                    <Setter Property="Opacity" Value="0.35" />
+                                                                </Trigger>
+                                                                <Trigger Property="IsBlackedOut" Value="True">
+                                                                    <Setter Property="Opacity" Value="0.25" />
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                            <Style TargetType="CalendarButton">
+                                                <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Calendar}}" />
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Setter Property="BorderThickness" Value="0" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="CalendarButton">
+                                                            <Border x:Name="MonthSurface"
+                                                                    Margin="2"
+                                                                    Background="{TemplateBinding Background}"
+                                                                    CornerRadius="9">
+                                                                <TextBlock HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center"
+                                                                           Foreground="{TemplateBinding Foreground}"
+                                                                           FontSize="11"
+                                                                           Text="{TemplateBinding Content}" />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="MonthSurface" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                                                </Trigger>
+                                                                <Trigger Property="HasSelectedDays" Value="True">
+                                                                    <Setter TargetName="MonthSurface" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </Calendar.Resources>
+                                    </Calendar>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="DateSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="DateSurface" Property="BorderThickness" Value="1.5" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="DateSurface" Property="Opacity" Value="0.55" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True" Focusable="False">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Opacity="0" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Margin="2,0"
+                                                        Background="{DynamicResource MutedTextBrush}"
+                                                        CornerRadius="4"
+                                                        Opacity="0.55" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Opacity="0" />
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Border Background="{DynamicResource GlassBackgroundBrush}"
+                CornerRadius="18"
+                Opacity="{Binding BackgroundOpacity}" />
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition x:Name="TitleBarRow" Height="42" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    Margin="6,4,6,2"
+                    Background="{DynamicResource AccentSoftBrush}"
+                    BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1"
+                    CornerRadius="13"
+                    TextElement.FontFamily="{Binding SelectedMenuFont}"
+                    MouseLeftButtonDown="TitleBar_OnMouseLeftButtonDown">
+                <Grid Margin="5,0,4,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0"
+                            Height="28"
+                            MaxWidth="205"
+                            Margin="2,0,0,0"
+                            Padding="9,0"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource HeaderDateButtonStyle}"
+                            Background="{DynamicResource AccentSoftBrush}"
+                            Command="{Binding ToggleDdayListCommand}"
+                            ToolTip="{Binding NearestDday.Description}"
+                            Visibility="{Binding HasUpcomingDdays, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock MaxWidth="118"
+                                       VerticalAlignment="Center"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Text="{Binding NearestDday.Title}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Margin="7,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundBrush}"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Text="{Binding NearestDday.CountdownLabel}" />
+                            <TextBlock Margin="5,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundBrush}"
+                                       Opacity="0.75"
+                                       FontSize="10"
+                                       Text="{Binding AdditionalDdayLabel}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="1"
+                            Margin="18,0"
+                            Style="{StaticResource HeaderDateButtonStyle}"
+                            Command="{Binding ToggleMonthPickerCommand}"
+                            ToolTip="연도와 월 빠르게 이동"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock VerticalAlignment="Center"
+                                       FontSize="{Binding MenuFontSize}"
+                                       FontWeight="SemiBold"
+                                       Text="{Binding HeaderDateTitle}" />
+                            <TextBlock Margin="7,0,0,0"
+                                       VerticalAlignment="Center"
+                                       FontFamily="Segoe Fluent Icons"
+                                       FontSize="10"
+                                       Text="&#xE70D;" />
+                        </StackPanel>
+                    </Button>
+                    <StackPanel Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Style="{StaticResource IconButtonStyle}" Command="{Binding PreviousMonthCommand}" ToolTip="이전 달" Content="&#xE76B;" />
+                        <Button Style="{StaticResource IconButtonStyle}" Command="{Binding NextMonthCommand}" ToolTip="다음 달" Content="&#xE76C;" />
+                        <Button Style="{StaticResource IconButtonStyle}" Command="{Binding OpenEventEditorCommand}" x:Name="NewEventButton" Content="&#xE710;" />
+                        <Button Style="{StaticResource TodayButtonStyle}" Command="{Binding GoToTodayCommand}" x:Name="TodayButton" Content="&#xE787;" />
+                        <Button Style="{StaticResource IconButtonStyle}" Command="{Binding CreateBackupCommand}" ToolTip="로컬 백업" Content="&#xE78C;" />
+                        <Button Style="{StaticResource PlacementModeButtonStyle}"
+                                Command="{Binding TogglePlacementModeCommand}"
+                                ToolTip="{Binding PlacementModeToolTip}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock VerticalAlignment="Center"
+                                           FontFamily="Segoe Fluent Icons"
+                                           FontSize="14"
+                                           Text="{Binding PlacementModeIcon}" />
+                                <TextBlock Margin="5,0,0,0"
+                                           VerticalAlignment="Center"
+                                           FontFamily="{Binding SelectedMenuFont}"
+                                           FontSize="10"
+                                           FontWeight="SemiBold"
+                                           Text="{Binding PlacementModeLabel}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource IconButtonStyle}" Command="{Binding ToggleSettingsCommand}" x:Name="SettingsButton" Content="&#xE713;" />
+                        <Button Style="{StaticResource IconButtonStyle}" Click="MinimizeButton_OnClick" ToolTip="최소화" Content="&#xE921;" />
+                        <Button Style="{StaticResource IconButtonStyle}" Click="CloseButton_OnClick" ToolTip="닫기" Content="&#xE8BB;" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1" Margin="10,0,10,10" Background="{DynamicResource CalendarSurfaceBrush}" TextElement.FontFamily="{Binding SelectedCalendarFont}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="28" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <UniformGrid Grid.Row="0" Background="{DynamicResource WeekHeaderBrush}" Columns="7">
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#D24E5D" FontSize="{Binding CalendarDateFontSize}" Text="일" />
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="{Binding CalendarDateFontSize}" Text="월" />
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="{Binding CalendarDateFontSize}" Text="화" />
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="{Binding CalendarDateFontSize}" Text="수" />
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="{Binding CalendarDateFontSize}" Text="목" />
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="{Binding CalendarDateFontSize}" Text="금" />
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#5575E7" FontSize="{Binding CalendarDateFontSize}" Text="토" />
+                </UniformGrid>
+
+                <Border Grid.Row="1" Background="Transparent" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,1" CornerRadius="14" ClipToBounds="True">
+                    <ItemsControl ItemsSource="{Binding Days}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="7" Rows="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource DayButtonStyle}"
+                                        Background="{DynamicResource CalendarCellBrush}"
+                                        Command="{Binding DataContext.SelectDayCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}"
+                                        PreviewMouseDoubleClick="DayButton_OnPreviewMouseDoubleClick"
+                                        ToolTip="더블 클릭하여 일정 추가">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="24" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <Border Grid.RowSpan="2" Background="{Binding CellBackgroundBrush}" />
+                                        <Grid>
+                                            <Border Width="24" Height="24" HorizontalAlignment="Left">
+                                                <TextBlock x:Name="DateText"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           FontSize="{Binding DataContext.CalendarDateFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                           FontWeight="SemiBold"
+                                                           Text="{Binding DayNumber}" />
+                                            </Border>
+                                            <Border
+                                                    Margin="29,0,2,0"
+                                                    Padding="3,0"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center"
+                                                    CornerRadius="3"
+                                                    Visibility="{Binding HasCalendarLabel, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TextBlock FontSize="{Binding DataContext.CalendarLabelFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                           FontWeight="SemiBold"
+                                                           Text="{Binding CalendarLabel}"
+                                                           TextTrimming="CharacterEllipsis">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsHoliday}" Value="True">
+                                                                    <Setter Property="Foreground" Value="#FFF05A67" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </Grid>
+                                        <Border x:Name="SelectionMark" Grid.RowSpan="2" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="0" CornerRadius="12" />
+                                        <StackPanel Grid.Row="1" Margin="0,2,0,0">
+                                            <ItemsControl ItemsSource="{Binding VisibleEvents}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border x:Name="EventSurface"
+                                                                MinHeight="23"
+                                                                Margin="0,0,0,2"
+                                                                Padding="7,2"
+                                                                Background="{Binding BackgroundBrush}"
+                                                                BorderBrush="{Binding AccentBrush}"
+                                                                BorderThickness="3,0,0,0"
+                                                                CornerRadius="5">
+                                                            <Grid Opacity="{Binding DisplayOpacity}">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock x:Name="CompletedGlyph"
+                                                                           Margin="0,0,4,0"
+                                                                           VerticalAlignment="Center"
+                                                                           FontSize="10"
+                                                                           FontWeight="Bold"
+                                                                           Text="✓"
+                                                                           Visibility="Collapsed" />
+                                                                <TextBlock x:Name="EventTitle"
+                                                                           Grid.Column="1"
+                                                                           VerticalAlignment="Center"
+                                                                           Foreground="{Binding ForegroundBrush}"
+                                                                           FontSize="{Binding DataContext.CalendarEventFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                           FontWeight="SemiBold"
+                                                                           Text="{Binding Title}"
+                                                                           TextDecorations="{Binding TitleDecorations}"
+                                                                           TextTrimming="CharacterEllipsis" />
+                                                            </Grid>
+                                                        </Border>
+                                                        <DataTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding HasColor}" Value="False">
+                                                                <Setter TargetName="EventSurface" Property="Background" Value="Transparent" />
+                                                                <Setter TargetName="EventSurface" Property="BorderThickness" Value="0" />
+                                                                <Setter TargetName="EventTitle" Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                                <Setter TargetName="CompletedGlyph" Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </DataTemplate.Triggers>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Margin="5,0,0,0" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" Text="{Binding MoreEventsText}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Button>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                                        <Setter TargetName="DateText" Property="Opacity" Value="0.28" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsSunday}" Value="True">
+                                        <Setter TargetName="DateText" Property="Foreground" Value="#D24E5D" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsSaturday}" Value="True">
+                                        <Setter TargetName="DateText" Property="Foreground" Value="#5B83FF" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsHoliday}" Value="True">
+                                        <Setter TargetName="DateText" Property="Foreground" Value="#E54B59" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                        <Setter TargetName="SelectionMark" Property="BorderThickness" Value="2" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter TargetName="SelectionMark" Property="BorderThickness" Value="2" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <Border Margin="10,44,0,0"
+                Width="300"
+                Padding="14"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="14"
+                Panel.ZIndex="26"
+                Visibility="{Binding IsDdayListOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="20" Direction="270" Opacity="0.3" ShadowDepth="5" />
+            </Border.Effect>
+            <StackPanel>
+                <Grid Margin="0,0,0,10">
+                    <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Text="다가오는 D-DAY" />
+                    <Button HorizontalAlignment="Right"
+                            Style="{StaticResource IconButtonStyle}"
+                            Command="{Binding CloseDdayListCommand}"
+                            Content="&#xE8BB;"
+                            ToolTip="닫기" />
+                </Grid>
+                <ScrollViewer MaxHeight="250" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding UpcomingDdays}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Width="270"
+                                        Height="44"
+                                        Margin="0,0,0,5"
+                                        Style="{StaticResource HeaderDateButtonStyle}"
+                                        Background="{DynamicResource SecondaryBrush}"
+                                        Command="{Binding DataContext.OpenDdayEventCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip="{Binding Description}">
+                                    <Grid Width="248">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock FontSize="11" FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Foreground="{DynamicResource ForegroundBrush}" Opacity="0.72" FontSize="10" Text="{Binding DateLabel}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1"
+                                                   Margin="8,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource ForegroundBrush}"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"
+                                                   Text="{Binding CountdownLabel}" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <Border Margin="0,44,0,0"
+                Width="330"
+                Padding="16"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Panel.ZIndex="25"
+                Visibility="{Binding IsMonthPickerOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" Direction="270" Opacity="0.35" ShadowDepth="7" />
+            </Border.Effect>
+            <StackPanel>
+                <Grid Margin="0,0,0,12">
+                    <Button HorizontalAlignment="Left"
+                            Style="{StaticResource IconButtonStyle}"
+                            Command="{Binding ChangeJumpYearCommand}"
+                            CommandParameter="-1"
+                            Content="&#xE76B;" />
+                    <TextBlock HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Text="{Binding JumpYear, StringFormat={}{0}년}" />
+                    <Button HorizontalAlignment="Right"
+                            Style="{StaticResource IconButtonStyle}"
+                            Command="{Binding ChangeJumpYearCommand}"
+                            CommandParameter="1"
+                            Content="&#xE76C;" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding MonthOptions}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="4" Rows="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Height="40"
+                                    Margin="3"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding DataContext.SelectJumpMonthCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding}"
+                                    Content="{Binding Label}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <Grid x:Name="EventEditorOverlay"
+              Margin="10,46,10,10"
+              Panel.ZIndex="20"
+              Visibility="{Binding IsEditorOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Grid.Resources>
+                <DataTemplate x:Key="EventEditorContentTemplate">
+                <Grid>
+            <Border Background="#30040B17" CornerRadius="14" />
+            <Border Width="400"
+                    MaxHeight="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=ContentControl}}"
+                    Margin="10"
+                    Padding="18"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1"
+                    CornerRadius="18">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="22" Direction="270" Opacity="0.38" ShadowDepth="7" />
+                </Border.Effect>
+                <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid>
+                    <StackPanel>
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding EditorHeading}" />
+                        <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Text="{Binding SelectedDateTitle}" />
+                    </StackPanel>
+                    <Button HorizontalAlignment="Right" Style="{StaticResource IconButtonStyle}" Command="{Binding CloseEventEditorCommand}" Content="&#xE8BB;" />
+                </Grid>
+
+                <ScrollViewer Grid.Row="1"
+                              MaxHeight="390"
+                              Margin="0,16,0,14"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding SelectedDateEvents}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,6" Opacity="{Binding DisplayOpacity}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="34" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="CompleteButton"
+                                                Width="28"
+                                                Height="28"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                Style="{StaticResource IconButtonStyle}"
+                                                FontFamily="Segoe UI Symbol"
+                                                Command="{Binding DataContext.ToggleEventCompletionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Content="○"
+                                                ToolTip="완료 상태 전환" />
+                                        <Button x:Name="EventEditButton"
+                                                Grid.Column="1"
+                                                Padding="10,7"
+                                                HorizontalContentAlignment="Stretch"
+                                                Background="{Binding BackgroundBrush}"
+                                                Foreground="{Binding ForegroundBrush}"
+                                                BorderThickness="0"
+                                                Command="{Binding DataContext.EditEventCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Cursor="Hand">
+                                            <TextBlock FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       Text="{Binding Title}"
+                                                       TextDecorations="{Binding TitleDecorations}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </Button>
+                                    </Grid>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding HasColor}" Value="False">
+                                            <Setter TargetName="EventEditButton" Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                            <Setter TargetName="CompleteButton" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="CompleteButton" Property="Foreground" Value="White" />
+                                            <Setter TargetName="CompleteButton" Property="Content" Value="✓" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Margin="0,4,0,14" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" />
+
+                        <TextBlock Margin="0,0,0,7" FontSize="11" FontWeight="SemiBold" Text="제목" />
+                        <TextBox Style="{StaticResource FieldStyle}" Text="{Binding EventTitle, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <TextBlock Margin="0,13,0,7" FontSize="11" FontWeight="SemiBold" Text="날짜" />
+                        <DatePicker SelectedDate="{Binding EditorDate}" />
+
+                        <Grid Margin="0,13,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Margin="0,0,0,7" FontSize="11" FontWeight="SemiBold" Text="일정 색상" />
+                                <ComboBox Height="38"
+                                          ItemsSource="{Binding EventColorOptions}"
+                                          SelectedItem="{Binding SelectedEventColor}"
+                                          ItemTemplate="{StaticResource ColorOptionTemplate}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Margin="0,0,0,7" FontSize="11" FontWeight="SemiBold" Text="날짜 셀 색상" />
+                                <ComboBox Height="38"
+                                          ItemsSource="{Binding CellColorOptions}"
+                                          SelectedItem="{Binding SelectedDayColor}"
+                                          ItemTemplate="{StaticResource ColorOptionTemplate}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,13,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Text="상단바에 D-DAY 표시" />
+                            <CheckBox Grid.Column="1"
+                                      VerticalAlignment="Center"
+                                      Style="{StaticResource SwitchCheckBoxStyle}"
+                                      IsChecked="{Binding IsEventDday}"
+                                      ToolTip="가장 가까운 일정부터 표시하며 날짜가 지나거나 완료하면 숨깁니다." />
+                        </Grid>
+
+                        <StackPanel Margin="0,13,0,0"
+                                    Visibility="{Binding ShowEventNotes, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Margin="0,0,0,7" FontSize="11" FontWeight="SemiBold" Text="메모" />
+                            <TextBox MinHeight="70"
+                                     Style="{StaticResource FieldStyle}"
+                                     Text="{Binding EventNotes, UpdateSourceTrigger=PropertyChanged}"
+                                     TextWrapping="Wrap"
+                                     AcceptsReturn="True"
+                                     VerticalContentAlignment="Top" />
+                        </StackPanel>
+
+                        <TextBlock Margin="0,10,0,0"
+                                   Foreground="#C33E4E"
+                                   FontSize="11"
+                                   Text="{Binding EditorMessage}"
+                                   TextWrapping="Wrap"
+                                   Visibility="{Binding HasEditorMessage, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button MinWidth="70"
+                            Style="{StaticResource DangerButtonStyle}"
+                            Command="{Binding DeleteEventCommand}"
+                            Content="삭제"
+                            Visibility="{Binding IsEditingExisting, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button MinWidth="112"
+                                Margin="0,0,8,0"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{Binding SaveDayColorOnlyCommand}"
+                                Content="날짜 색상만 저장"
+                                ToolTip="일정 제목 없이 선택한 날짜의 셀 색상만 저장합니다." />
+                        <Button MinWidth="88" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveEventCommand}" Content="일정 저장" />
+                    </StackPanel>
+                </Grid>
+                </Grid>
+            </Border>
+                </Grid>
+                </DataTemplate>
+            </Grid.Resources>
+            <ContentControl x:Name="EventEditorHost"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch" />
+        </Grid>
+
+
+        <Grid Margin="10,46,10,10"
+              Panel.ZIndex="22"
+              Visibility="{Binding IsSettingsOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border Background="#30040B17" CornerRadius="14" />
+            <ContentControl x:Name="SettingsHost"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Stretch" />
+        </Grid>
+
+        <Border Margin="0,48,10,10"
+                Padding="20"
+                Width="380"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Stretch"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="20"
+                Panel.ZIndex="21"
+                Visibility="{Binding IsTrashOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid>
+                    <StackPanel>
+                        <TextBlock FontSize="21" FontWeight="SemiBold" Text="최근 삭제" />
+                        <TextBlock Margin="0,4,34,0"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   FontSize="11"
+                                   Text="30일 안에 삭제한 일정만 표시됩니다."
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button HorizontalAlignment="Right"
+                            Style="{StaticResource IconButtonStyle}"
+                            Command="{Binding CloseTrashCommand}"
+                            Content="&#xE8BB;" />
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="0,20,0,16">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding DeletedEvents}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,7"
+                                            Padding="12,10"
+                                            Background="{DynamicResource SecondaryBrush}"
+                                            CornerRadius="12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock FontSize="13"
+                                                           FontWeight="SemiBold"
+                                                           Text="{Binding Title}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Margin="0,3,0,0"
+                                                           Foreground="{DynamicResource MutedTextBrush}"
+                                                           FontSize="10"
+                                                           Text="{Binding DateLabel}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1"
+                                                    MinWidth="58"
+                                                    Height="30"
+                                                    Margin="10,0,0,0"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Command="{Binding DataContext.RestoreDeletedEventCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="복구" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               FontSize="12"
+                               Text="최근 삭제한 일정이 없습니다.">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasDeletedEvents}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+
+                <TextBlock Grid.Row="2"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           FontSize="10"
+                           Text="삭제 후 30일이 지나면 자동으로 완전 삭제됩니다."
+                           TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+
+        <Border Margin="20"
+                Padding="10"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Background="#FFF5D9DD"
+                CornerRadius="9"
+                Panel.ZIndex="30"
+                Visibility="{Binding HasStorageMessage, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <TextBlock Foreground="#A82F3D" FontSize="11" Text="{Binding StorageMessage}" />
+        </Border>
+
+        <Border Margin="20"
+                Padding="14,9"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Background="{DynamicResource AccentBrush}"
+                CornerRadius="18"
+                Panel.ZIndex="31"
+                Visibility="{Binding HasBackupMessage, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <TextBlock Foreground="White" FontSize="11" FontWeight="SemiBold" Text="{Binding BackupMessage}" />
+        </Border>
+
+        <Border Margin="20"
+                Padding="14,7,8,7"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Background="{DynamicResource AccentBrush}"
+                CornerRadius="18"
+                Panel.ZIndex="32"
+                Visibility="{Binding HasUndoDelete, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Margin="0,0,14,0"
+                           VerticalAlignment="Center"
+                           Foreground="White"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Text="{Binding UndoDeleteMessage}" />
+                <Button Height="28"
+                        Padding="12,0"
+                        Background="White"
+                        BorderThickness="0"
+                        Foreground="#036CD6"
+                        FontWeight="SemiBold"
+                        Command="{Binding UndoDeleteCommand}"
+                        Content="실행 취소" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
