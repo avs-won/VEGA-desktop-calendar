@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: VEGA 개발자에게 이메일 문의
+    url: https://github.com/avs-won/VEGA-desktop-calendar#readme
+    about: README 상단의 개발자 이메일로 설치·사용 문의, 오류 제보, 기능 제안을 보내주세요.

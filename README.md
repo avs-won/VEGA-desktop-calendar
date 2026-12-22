@@ -6,6 +6,8 @@ Windows 11 바탕화면에서 쓰는 무료 월간 달력입니다. 날짜를 �
 
 [SHA-256 확인 파일](https://github.com/avs-won/VEGA-desktop-calendar/releases/download/v0.2.8-preview/VEGA-Setup-0.2.8-preview.exe.sha256) · [릴리스 노트](https://github.com/avs-won/VEGA-desktop-calendar/releases/tag/v0.2.8-preview)
 
+**개발자 문의** · VEGA 설치·사용 문의, 오류 제보, 기능 제안은 원 개발자 avs-won에게 이메일로 보내주세요. [avs_contact@proton.me](mailto:avs_contact@proton.me)
+
 ![VEGA 월간 달력. 디자인 리뷰와 독서 모임이 날짜별로 표시되고, 상단에는 주말 여행까지 남은 이틀이 보입니다.](docs/images/calendar-preview.png)
 
 *예시 일정으로 촬영한 화면입니다. 처음 설치하면 개인 일정이 비어 있는 달력으로 시작합니다.*
