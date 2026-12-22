@@ -2,7 +2,9 @@
 
 Windows 11 바탕화면에서 쓰는 무료 월간 달력입니다. 날짜를 더블 클릭해 일정을 적고, 다가오는 약속은 상단의 D-DAY로 확인하세요. 계정이나 인터넷 연결 없이 사용할 수 있습니다.
 
-**[Windows 11 x64 설치 파일 받기 · GitHub Releases](https://github.com/avs-won/VEGA-desktop-calendar/releases)**
+**[Windows 11 x64 설치 파일 다운로드 · v0.2.8-preview](https://github.com/avs-won/VEGA-desktop-calendar/releases/download/v0.2.8-preview/VEGA-Setup-0.2.8-preview.exe)**
+
+[SHA-256 확인 파일](https://github.com/avs-won/VEGA-desktop-calendar/releases/download/v0.2.8-preview/VEGA-Setup-0.2.8-preview.exe.sha256) · [릴리스 노트](https://github.com/avs-won/VEGA-desktop-calendar/releases/tag/v0.2.8-preview)
 
 ![VEGA 월간 달력. 디자인 리뷰와 독서 모임이 날짜별로 표시되고, 상단에는 주말 여행까지 남은 이틀이 보입니다.](docs/images/calendar-preview.png)
 
@@ -10,8 +12,8 @@ Windows 11 바탕화면에서 쓰는 무료 월간 달력입니다. 날짜를 �
 
 ## 설치
 
-1. [Releases](https://github.com/avs-won/VEGA-desktop-calendar/releases)에서 원하는 버전의 **Assets**를 펼칩니다.
-2. `VEGA-Setup-…-preview.exe`를 내려받아 실행합니다. 현재 프리뷰 설치 파일은 서명되지 않아 Windows가 게시자를 확인할 수 없다는 안내를 표시할 수 있습니다.
+1. 위의 **Windows 11 x64 설치 파일 다운로드**를 눌러 설치 파일을 받습니다.
+2. `VEGA-Setup-0.2.8-preview.exe`를 실행합니다. 현재 프리뷰 설치 파일은 서명되지 않아 Windows가 게시자를 확인할 수 없다는 안내를 표시할 수 있습니다.
 3. 설치 후 시작 메뉴에서 **VEGA**를 엽니다. 현재 Windows 사용자 계정에 설치되며 관리자 권한이나 별도의 .NET 설치가 필요하지 않습니다.
 
 ## 달력 사용하기
